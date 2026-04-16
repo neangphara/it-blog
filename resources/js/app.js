@@ -1,6 +1,3 @@
-// import './bootstrap';
-import { initTiptapEditor, setupTiptapToolbar } from './components/tiptap';
-
-// Make available globally
+import { initTiptapEditor, setupToolbar } from "./components/tiptap";
 window.initTiptapEditor = initTiptapEditor;
-window.setupTiptapToolbar = setupTiptapToolbar;
+window.setupToolbar = setupToolbar;

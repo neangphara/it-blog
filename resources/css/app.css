@@ -82,6 +82,14 @@ body {
     .blog-card:hover .blog-card-image {
         @apply scale-105;
     }
+
+    .nav-link {
+        @apply text-sm font-medium text-zinc-600 no-underline pb-1 border-b-2 hover:text-zinc-900 hover:border-zinc-900 transition-all;
+    }
+
+    .social-link {
+        @apply text-zinc-500 hover:text-white text-xs font-bold uppercase tracking-widest no-underline transition-colors;
+    }
 }
 
 /* Custom Utilities */

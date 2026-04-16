@@ -11,7 +11,6 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-             
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
                     {{-- Dashboard --}}
                     <flux:navlist.item
@@ -40,33 +39,8 @@
                         >
                             បង្កើតអត្ថបទថ្មី
                         </flux:navlist.item>
-
-                        <flux:navlist.item
-                            icon="folder"
-                            href="#"
-                        >
-                            ប្រភេទ
-                        </flux:navlist.item>
-
-                        <flux:navlist.item
-                            icon="tag"
-                            href="#"
-                        >
-                            ស្លាក (Tags)
-                        </flux:navlist.item>
-
-                    </flux:navlist.group>
-
-                    {{-- Settings --}}
-                    <flux:navlist.item
-                        icon="cog-6-tooth"
-                        href="#"
-                    >
-                        ការកំណត់
-                    </flux:navlist.item>
-                    
+                    </flux:navlist.group> 
                 </flux:sidebar.group>
-                
             </flux:sidebar.nav>
 
             <flux:spacer />

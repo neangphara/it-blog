@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Models;
-
 use App\Models\Blog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,10 +11,7 @@ class Category extends Model
         'slug',
         'description',
     ];
-
-    /**
-     * Get all blogs in this category.
-     */
+    // ទាញយកអត្ថបតទាំងអស់តាមប្រភេទ
     public function blogs(): HasMany
     {
         return $this->hasMany(Blog::class);

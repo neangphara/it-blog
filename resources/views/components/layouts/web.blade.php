@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="km" class="scroll-smooth">
+<html lang="km">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css'])
     @fluxAppearance
 </head>
-<body class="antialiased bg-white text-zinc-900">
+<body class="bg-white text-zinc-900">
 
     {{-- Header --}}
     @include('partials.header')

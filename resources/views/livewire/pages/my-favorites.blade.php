@@ -1,17 +1,14 @@
 <?php
-
 use Livewire\Volt\Component;
 use Livewire\Attributes\{Computed, Layout, Title};
 use Livewire\WithPagination;
 use App\Models\Blog;
 use Flux\Flux;
-
 new
 #[Title('My Favorites - IT Blog')]
 #[Layout('layouts.web')]
 class extends Component {
     use WithPagination;
-
     // Remove from Favorites
     public function removeFavorite(int $blogId): void
     {
@@ -87,7 +84,6 @@ class extends Component {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
             @foreach($this->favoriteBlogs as $blog)
             <article class="blog-card group cursor-pointer" wire:key="blog-{{ $blog->id }}">
-
                 {{-- Featured Image --}}
                 <a href="{{ route('blog.show', $blog->slug) }}" wire:navigate>
                     <div class="aspect-video bg-zinc-100 rounded-3xl mb-8 overflow-hidden border border-zinc-100">
@@ -96,8 +92,7 @@ class extends Component {
                                 src="{{ asset('storage/' . $blog->featured_image) }}"
                                 alt="{{ $blog->title }}"
                                 class="blog-card-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                loading="lazy"
-                            >
+                                loading="lazy">
                         @else
                             <div class="blog-card-image w-full h-full bg-gradient-to-br from-indigo-50 to-zinc-100 flex items-center justify-center">
                                 <span class="text-zinc-300 text-5xl font-black italic tracking-tighter opacity-50">
@@ -132,13 +127,7 @@ class extends Component {
                 {{-- Read More Link --}}
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2 group/btn">
-                        <a
-                            href="{{ route('blog.show', $blog->slug) }}"
-                            wire:navigate
-                            class="text-sm font-bold border-b-2 border-zinc-900 pb-1 no-underline hover:text-indigo-600 hover:border-indigo-600 transition-all uppercase tracking-widest"
-                        >
-                            អានបន្ត
-                        </a>
+                        <flux:link wire:navigate href="{{ route('blog.show', $blog->slug) }}">អានបន្ត</flux:link>
                         <span class="group-hover/btn:translate-x-1 transition-transform">
                             &rarr;
                         </span>
@@ -146,14 +135,10 @@ class extends Component {
 
                     {{-- View Count --}}
                     <div class="flex items-center space-x-1 text-zinc-400 text-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        </svg>
+                        <flux:icon.eye class="size-4" />
                         <span>{{ number_format($blog->views_count) }}</span>
                     </div>
                 </div>
-
             </article>
             @endforeach
         </div>

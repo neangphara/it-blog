@@ -1,27 +1,21 @@
 <?php
-
 use Livewire\Volt\Component;
-use Livewire\Attributes\{Computed, Title};
+use Livewire\Attributes\{Computed};
 use App\Models\{Blog, Category};
 use Illuminate\Support\Str;
 use Flux\Flux;
-use Livewire\WithFileUploads; // ✨ Import
-use Illuminate\Support\Facades\Storage; // ✨ Import
-
+use Livewire\WithFileUploads; 
+use Illuminate\Support\Facades\Storage; 
 new class extends Component {
-    use WithFileUploads; // ✨ បន្ថែម Trait
+    use WithFileUploads; 
     // Blog model ដែលយើងកំពុងកែប្រែ (មកពី Route Model Binding)
     public Blog $blog;
-
-    // Form properties
-    public string $title = '';
-    public string $slug = '';
-    public string $excerpt = '';
-    public string $content = '';
-    public int $category_id = 0;
-    public string $status = 'draft';
-
-    // ✨ Properties សម្រាប់ featured image
+    public $title = '';
+    public $slug = '';
+    public $excerpt = '';
+    public $content = '';
+    public $category_id = 0;
+    public $status = 'draft';
     public $featuredImage = null; // រូបភាពថ្មី (uploaded file)
     public $currentFeaturedImage = null; // រូបភាពចាស់ពី database
 
@@ -75,7 +69,6 @@ new class extends Component {
             'content' => 'required|min:100',
             'category_id' => 'required|exists:categories,id',
             'status' => 'required|in:draft,published',
-            // ✨ Validation rule សម្រាប់រូបភាព
             'featuredImage' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ];
     }
@@ -98,16 +91,12 @@ new class extends Component {
             'category_id.exists' => 'ប្រភេទដែលបានជ្រើសរើសមិនត្រឹមត្រូវ',
             'status.required' => 'សូមជ្រើសរើសស្ថានភាព',
             'status.in' => 'ស្ថានភាពត្រូវតែជា draft ឬ published',
-            // ✨ Error messages សម្រាប់រូបភាព
             'featuredImage.image' => 'ឯកសារត្រូវតែជារូបភាព',
             'featuredImage.mimes' => 'រូបភាពត្រូវតែជា JPEG, JPG, PNG ឬ WebP',
             'featuredImage.max' => 'រូបភាពមិនអាចលើសពី 2MB',
         ];
     }
 
-    /**
-     * រក្សាទុកការកែប្រែ
-     */
     public function update()
     {
         // Validate input
@@ -123,7 +112,6 @@ new class extends Component {
         }
         // បើមិនដូច្នេះទេ (បោះផ្សាយរួចហើយ) រក្សា published_at ចាស់
 
-        // ✨ គ្រប់គ្រង featured image
         if ($this->featuredImage) {
             // លុបរូបភាពចាស់ (ប្រសិនបើមាន)
             if ($this->currentFeaturedImage) {
@@ -139,17 +127,12 @@ new class extends Component {
         $this->blog->update($validated);
 
         // បង្ហាញសារជោគជ័យ
-        Flux::toast(
-            text: 'អត្ថបទត្រូវបានកែសម្រួលរួចរាល់',
-            variant: 'success'
-        );
+        Flux::toast(text: 'អត្ថបទត្រូវបានកែសម្រួលរួចរាល់',variant: 'success');
         
-
         // Redirect ទៅទំព័រគ្រប់គ្រង
         return $this->redirect(route('blogs.manage'), navigate: true);
     }
 
-    // ✨ Method សម្រាប់លុបរូបភាព
     public function removeFeaturedImage(): void
     {
         // លុបពី storage
@@ -164,33 +147,18 @@ new class extends Component {
         $this->currentFeaturedImage = null;
         $this->featuredImage = null;
 
-        Flux::toast(
-            text: 'រូបភាពត្រូវបានលុបរួចរាល់',
-            variant: 'success'
-        );
+        Flux::toast(text: 'រូបភាពត្រូវបានលុបរួចរាល់',variant: 'success');
     }
 
-    /**
-     * ផ្តល់ជូន categories សម្រាប់ dropdown
-     * ប្រើ #[Computed] ដើម្បី cache results
-     */
     #[Computed]
     public function categories()
     {
         return Category::orderBy('name')->get();
     }
 
-    /**
-     * ផ្តល់ជូន page title ថាមវន្ត
-     */
-    public function getTitle(): string
-    {
-        return 'កែប្រែអត្ថបទ - ' . $this->blog->title;
-    }
 }; ?>
 
 <div>
-
     {{-- Header --}}
     <div class="mb-6 flex items-center justify-between">
         <div>
@@ -280,153 +248,31 @@ new class extends Component {
 
                     {{-- Content --}}
                     <flux:field>
-                        <flux:label>
-                            ខ្លឹមសារ
-                            <span class="text-red-500">*</span>
-                        </flux:label>
+                        <flux:label>ខ្លឹមសារ <span class="text-red-500">*</span></flux:label>
 
-                        {{-- Tiptap Toolbar --}}
-                        <div id="tiptap-toolbar" class="border border-zinc-300 rounded-t-lg bg-zinc-50 p-2 flex flex-wrap gap-1">
-                            {{-- Headings --}}
-                            <div class="flex gap-1 border-r border-zinc-300 pr-2">
-                                <button type="button" data-action="heading-1" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 text-sm font-bold" title="Heading 1">
-                                    H1
-                                </button>
-                                <button type="button" data-action="heading-2" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 text-sm font-bold" title="Heading 2">
-                                    H2
-                                </button>
-                                <button type="button" data-action="heading-3" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 text-sm font-bold" title="Heading 3">
-                                    H3
-                                </button>
-                                <button type="button" data-action="paragraph" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 text-sm" title="Paragraph">
-                                    P
-                                </button>
-                            </div>
-
-                            {{-- Text Formatting --}}
-                            <div class="flex gap-1 border-r border-zinc-300 pr-2">
-                                <button type="button" data-action="bold" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 font-bold" title="Bold">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M6 4v12h4.5a3.5 3.5 0 001.838-6.486A3.5 3.5 0 0010.5 4H6zm2 2h2.5a1.5 1.5 0 010 3H8V6zm0 5h2.5a1.5 1.5 0 010 3H8v-3z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="italic" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 italic" title="Italic">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M8 2h8v2h-3l-2 12h3v2H6v-2h3l2-12H8V2z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="strike" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Strikethrough">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="code" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 font-mono text-sm" title="Inline Code">
-                                    </>
-                                </button>
-                            </div>
-
-                            {{-- Lists --}}
-                            <div class="flex gap-1 border-r border-zinc-300 pr-2">
-                                <button type="button" data-action="bullet-list" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Bullet List">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M5 4a1 1 0 011-1h8a1 1 0 011 1v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4zm2 0v12h6V4H7z"/>
-                                        <circle cx="7" cy="6" r="1"/>
-                                        <circle cx="7" cy="10" r="1"/>
-                                        <circle cx="7" cy="14" r="1"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="ordered-list" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Numbered List">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M4 4a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm0 6a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm0 6a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="blockquote" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Blockquote">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M5 4a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V6a2 2 0 00-2-2H5zm0 2h10v10H5V6z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="code-block" class="p-2 rounded hover:bg-zinc-100 text-zinc-600 font-mono text-sm" title="Code Block">
-                                    {}
-                                </button>
-                            </div>
-
-                            {{-- Link --}}
-                            <div class="flex gap-1 border-r border-zinc-300 pr-2">
-                                <button type="button" data-action="link" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Insert Link">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"/>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            {{-- Misc --}}
-                            <div class="flex gap-1 border-r border-zinc-300 pr-2">
-                                <button type="button" data-action="horizontal-rule" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Horizontal Rule">
-                                    ―
-                                </button>
-                            </div>
-
-                            {{-- Undo/Redo --}}
-                            <div class="flex gap-1">
-                                <button type="button" data-action="undo" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Undo">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"/>
-                                    </svg>
-                                </button>
-                                <button type="button" data-action="redo" class="p-2 rounded hover:bg-zinc-100 text-zinc-600" title="Redo">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10.293 14.707a1 1 0 001.414 0l4-4a1 1 0 000-1.414l-4-4a1 1 0 10-1.414 1.414L12.586 9H5a1 1 0 100 2h7.586l-2.293 2.293a1 1 0 000 1.414z"/>
-                                    </svg>
-                                </button>
-                            </div>
+                        {{-- Simple Toolbar --}}
+                        <div id="toolbar" class="border border-zinc-300 rounded-t-lg bg-zinc-50 p-2 flex gap-2">
+                            <button type="button" data-action="bold" class="px-3 py-1 rounded hover:bg-zinc-200 font-bold">Bold</button>
+                            <button type="button" data-action="italic" class="px-3 py-1 rounded hover:bg-zinc-200 italic">Italic</button>
+                            <button type="button" data-action="heading" class="px-3 py-1 rounded hover:bg-zinc-200">Heading</button>
+                            <button type="button" data-action="bullet-list" class="px-3 py-1 rounded hover:bg-zinc-200">• List</button>
                         </div>
 
-                        {{-- Tiptap Editor --}}
-                        <div
-                            id="tiptap-editor"
-                            class="border border-t-0 border-zinc-300 rounded-b-lg bg-white"
-                            wire:ignore
-                        ></div>
+                        {{-- Editor --}}
+                        <div id="editor" class="border border-t-0 border-zinc-300 rounded-b-lg bg-white" wire:ignore></div>
 
                         <flux:error name="content" />
 
-                        @if($content)
-                            <flux:description>
-                                {{ strlen(strip_tags($content)) }} តួអក្សរ (យ៉ាងតិច 100)
-                            </flux:description>
-                        @endif
-
-                        {{-- Initialize Tiptap --}}
                         @script
                         <script>
                             let editor = null;
 
-                            // Initialize editor when component loads
                             if (typeof initTiptapEditor !== 'undefined') {
-                                const editorElement = document.getElementById('tiptap-editor');
-                                const toolbarElement = document.getElementById('tiptap-toolbar');
-
-                                if (editorElement && toolbarElement) {
-                                    editor = initTiptapEditor(
-                                        editorElement,
-                                        $wire,
-                                        'content',
-                                        'សរសេរខ្លឹមសារអត្ថបទរបស់អ្នកនៅទីនេះ...'
-                                    );
-
-                                    if (editor) {
-                                        setupTiptapToolbar(editor, toolbarElement);
-                                    }
-                                }
+                                editor = initTiptapEditor(document.getElementById('editor'), $wire);
+                                setupToolbar(editor, document.getElementById('toolbar'));
                             }
 
-                            // Cleanup on component destroy
-                            Livewire.hook('element.removed', (el) => {
-                                if (editor) {
-                                    editor.destroy();
-                                    editor = null;
-                                }
-                            });
+                            Livewire.hook('element.removed', () => editor?.destroy());
                         </script>
                         @endscript
                     </flux:field>
@@ -566,44 +412,6 @@ new class extends Component {
                     <flux:description class="text-center">
                         JPG, PNG ឬ WebP (max 2MB)
                     </flux:description>
-
-                </div>
-            </flux:card>
-
-            {{-- Publishing Info --}}
-            <flux:card>
-                <flux:heading size="xl" class="mb-2">ព័ត៌មានបោះផ្សាយ</flux:heading>
-                <flux:separator class="mb-2" />
-                <div class="space-y-4 text-sm">
-
-                    <div class="flex items-center justify-between py-2 border-b border-zinc-100">
-                        <span class="text-zinc-600">បង្កើតនៅ:</span>
-                        <span class="font-semibold text-zinc-900">{{ $blog->created_at->format('M d, Y') }}</span>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2 border-b border-zinc-100">
-                        <span class="text-zinc-600">កែប្រែចុងក្រោយ:</span>
-                        <span class="font-semibold text-zinc-900">{{ $blog->updated_at->format('M d, Y') }}</span>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2 border-b border-zinc-100">
-                        <span class="text-zinc-600">ចំនួនមើល:</span>
-                        <span class="font-semibold text-zinc-900">{{ number_format($blog->views_count) }}</span>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2 border-b border-zinc-100">
-                        <span class="text-zinc-600">អ្នកនិពន្ធ:</span>
-                        <span class="font-semibold text-zinc-900">{{ $blog->user->name }}</span>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2">
-                        <span class="text-zinc-600">ស្ថានភាពបច្ចុប្បន្ន:</span>
-                        @if($blog->status === 'published')
-                            <flux:badge color="green" size="sm">បានបោះផ្សាយ</flux:badge>
-                        @else
-                            <flux:badge color="amber" size="sm">សេចក្តីព្រាង</flux:badge>
-                        @endif
-                    </div>
 
                 </div>
             </flux:card>

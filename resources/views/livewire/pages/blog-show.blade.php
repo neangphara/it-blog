@@ -1,41 +1,29 @@
 <?php
-
 use Livewire\Volt\Component;
 use Livewire\Attributes\{Layout, Title, Computed};
 use App\Models\Blog;
 use Illuminate\Support\Facades\Session;
 use Flux\Flux;
-
 new
 #[Title('អត្ថបទ - IT Blog')] 
 #[Layout('layouts.web')] 
 class extends Component {
     public Blog $blog;
-
-    /**
-     * Mount component ហើយរាប់ views
-     */
     public function mount(Blog $blog): void
     {
         // ពិនិត្យថា blog ត្រូវបានបោះផ្សាយ
         if ($blog->status !== 'published' || !$blog->published_at) {
             abort(404);
         }
-
         $this->blog = $blog;
-
         // រាប់ views (ម្តងក្នុងមួយ session)
         $sessionKey = 'blog_viewed_' . $blog->id;
-
         if (!Session::has($sessionKey)) {
             $blog->increment('views_count');
             Session::put($sessionKey, true);
         }
     }
 
-    /**
-     * ទាញយកអត្ថបទដែលពាក់ព័ន្ធ (related posts)
-     */
     public function getRelatedPostsProperty()
     {
         return Blog::published()
@@ -46,9 +34,6 @@ class extends Component {
             ->get();
     }
 
-    /**
-     * Dynamic page title
-     */
     public function title(): string
     {
         return $this->blog->title . ' - IT Blog';
@@ -90,7 +75,6 @@ class extends Component {
         if (!auth()->check()) {
             return false;
         }
-
         return auth()->user()->hasFavorited($this->blog);
     }
 }; ?>
@@ -101,14 +85,11 @@ class extends Component {
     $pageDescription = $blog->excerpt_display;
     $pageImage = $blog->featured_image ? asset('storage/' . $blog->featured_image) : null;
 @endphp
-
 <div>
-
     {{-- SEO Meta Tags --}}
     @push('meta')
         <meta name="description" content="{{ $pageDescription }}">
         <meta name="keywords" content="{{ $blog->category->name }}, Laravel, Programming, IT">
-
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="article">
         <meta property="og:title" content="{{ $blog->title }}">
@@ -117,7 +98,6 @@ class extends Component {
             <meta property="og:image" content="{{ $pageImage }}">
         @endif
         <meta property="og:url" content="{{ url()->current() }}">
-
         <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $blog->title }}">
@@ -125,7 +105,6 @@ class extends Component {
         @if($pageImage)
             <meta name="twitter:image" content="{{ $pageImage }}">
         @endif
-
         <!-- Article Meta -->
         <meta property="article:published_time" content="{{ $blog->published_at?->toIso8601String() }}">
         <meta property="article:author" content="{{ $blog->user->name }}">
@@ -134,25 +113,17 @@ class extends Component {
 
     {{-- Article Header --}}
     <article class="max-w-4xl mx-auto px-4 py-12">
-
-        {{-- Breadcrumb --}}
-        <nav class="flex items-center space-x-2 text-sm text-zinc-500 mb-8">
-            <a href="{{ route('home') }}" class="hover:text-indigo-600" wire:navigate>ទំព័រដើម</a>
-            <span>/</span>
-            <a href="{{ route('blogs') }}" class="hover:text-indigo-600" wire:navigate>អត្ថបទ</a>
-            <span>/</span>
-            <span class="text-zinc-900">{{ $blog->title }}</span>
-        </nav>
+        <flux:breadcrumbs class="mb-8">
+            <flux:breadcrumbs.item href="{{ route('home') }}">ទំព័រដើម</flux:breadcrumbs.item>
+            <flux:breadcrumbs.item href="{{ route('blogs') }}">អត្ថបទ</flux:breadcrumbs.item>
+            <flux:breadcrumbs.item>{{ $blog->title }}</flux:breadcrumbs.item>
+        </flux:breadcrumbs>
 
         {{-- Category Badge --}}
         <div class="mb-6">
-            <a
-                href="{{ route('blogs', ['category' => $blog->category->slug]) }}"
-                wire:navigate
-                class="inline-block px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold hover:bg-indigo-200 transition-colors"
-            >
-                {{ $blog->category->name }}
-            </a>
+            <flux:link wire:navigate href="{{ route('blogs', ['category' => $blog->category->slug]) }}">
+                <flux:badge color="violet" href="">{{ $blog->category->name }}</flux:badge>
+            </flux:link>
         </div>
 
         {{-- Title --}}
@@ -196,20 +167,18 @@ class extends Component {
                 <span>{{ number_format($blog->views_count) }} views</span>
             </div>
             {{-- Favorites Count --}}
-                <div class="flex items-center gap-2">
-                    <flux:icon.heart class="size-4" />
-                    <span>{{ number_format($blog->favorites_count) }} favorites</span>
-                </div>
+            <div class="flex items-center gap-2">
+                <flux:icon.heart class="size-4" />
+                <span>{{ number_format($blog->favorites_count) }} favorites</span>
+            </div>
         </div>
 
         {{-- Featured Image --}}
         @if($blog->featured_image)
             <div class="mb-12 rounded-3xl overflow-hidden">
-                <img
-                    src="{{ asset('storage/' . $blog->featured_image) }}"
+                <img src="{{ asset('storage/' . $blog->featured_image) }}"
                     alt="{{ $blog->title }}"
-                    class="w-full h-auto"
-                >
+                    class="w-full h-auto">
             </div>
         @endif
 
@@ -243,11 +212,9 @@ class extends Component {
                     </button>
                 @endauth
                 {{-- Facebook --}}
-                <a
-                    href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}"
                     target="_blank"
-                    class="px-6 py-3 bg-blue-600 text-white rounded-full font-medium hover:bg-blue-700 transition-colors flex items-center space-x-2"
-                >
+                    class="px-6 py-3 bg-blue-600 text-white rounded-full font-medium hover:bg-blue-700 transition-colors flex items-center space-x-2">
                     <span>Facebook</span>
                 </a>
 
@@ -259,15 +226,6 @@ class extends Component {
                 >
                     <span>Twitter</span>
                 </a>
-
-                {{-- Copy Link --}}
-                <button
-                    onclick="navigator.clipboard.writeText('{{ url()->current() }}'); alert('Link បានចម្លង!')"
-                    class="px-6 py-3 bg-zinc-200 text-zinc-700 rounded-full font-medium hover:bg-zinc-300 transition-colors flex items-center space-x-2"
-                >
-                    <flux:icon.link class="size-4" />
-                    <span>ចម្លង Link</span>
-                </button>
             </div>
         </div>
 
@@ -321,13 +279,7 @@ class extends Component {
                 </div>
 
                 <div class="text-center mt-12">
-                    <a
-                        href="{{ route('blogs') }}"
-                        wire:navigate
-                        class="inline-block px-8 py-4 bg-indigo-600 text-white rounded-full font-semibold hover:bg-indigo-700 transition-colors"
-                    >
-                        មើលអត្ថបទទាំងអស់
-                    </a>
+                    <flux:button wire:navigate href="{{ route('blogs') }}" variant="primary" icon:trailing="arrow-right">មើលអត្ថបទទាំងអស់</flux:button>
                 </div>
             </div>
         </section>

@@ -1,15 +1,12 @@
 <?php
-
 use Livewire\Volt\Component;
 use Livewire\Attributes\{Computed, Url};
 use Livewire\WithPagination;
 use App\Models\Blog;
 use Illuminate\Support\Str;
 use Flux\Flux;
-
 new class extends Component {
     use WithPagination;
-
     // Properties សម្រាប់ត្រង (រក្សាក្នុង URL)
     #[Url(as: 'q')]
     public string $search = '';
@@ -53,7 +50,6 @@ new class extends Component {
     public function blogs()
     {
         $query = Blog::with(['category', 'user']);
-
         // ត្រងតាមការស្វែងរក (ស្វែងរកក្នុង title និង excerpt)
         if ($this->search) {
             $query->where(function($q) {
@@ -89,20 +85,13 @@ new class extends Component {
         if (!$this->blogToDelete) {
             return;
         }
-
         $blog = Blog::find($this->blogToDelete);
-
         if ($blog) {
             $title = $blog->title;
             $blog->delete();
-
             session()->flash('success', "អត្ថបទ \"{$title}\" ត្រូវបានលុបជោគជ័យ!");
-            Flux::toast(
-                text: "អត្ថបទ \"{$title}\" ត្រូវបានលុបជោគជ័យ!",
-                variant: 'success'
-            );
+            Flux::toast(text: "អត្ថបទ \"{$title}\" ត្រូវបានលុបជោគជ័យ!",variant: 'success');
         }
-
         $this->blogToDelete = null;
         $this->resetPage();
         $this->modal('delete-blog-modal')->close();
@@ -149,7 +138,6 @@ new class extends Component {
 
     {{-- Stats Cards - បង្ហាញទិន្នន័យពិតពី Database --}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-
         {{-- Total Posts --}}
         <flux:card>
             <div class="flex items-center justify-between">
@@ -201,18 +189,13 @@ new class extends Component {
                 </div>
             </div>
         </flux:card>
-
     </div>
 
     {{-- Filters - ត្រងទិន្នន័យ --}}
     <div class="flex flex-col md:flex-row gap-4 mb-6">
-
         <div class="flex-1">
-            <flux:input
-                wire:model.live.debounce.300ms="search"
-                icon="magnifying-glass"
-                placeholder="ស្វែងរកអត្ថបទ..."
-            />
+            <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass"
+                placeholder="ស្វែងរកអត្ថបទ..."/>
         </div>
 
         <flux:select wire:model.live="status" placeholder="ស្ថានភាព" class="md:w-48">
@@ -226,7 +209,6 @@ new class extends Component {
             <option value="oldest">ចាស់បំផុត</option>
             <option value="popular">ពេញនិយម</option>
         </flux:select>
-
     </div>
 
     {{-- Table - បង្ហាញទិន្នន័យពិត --}}
@@ -296,11 +278,7 @@ new class extends Component {
                                     <flux:menu.item icon="pencil-square" href="{{ route('blogs.edit', $blog) }}" wire:navigate>
                                         កែប្រែ
                                     </flux:menu.item>
-                                    <flux:menu.item
-                                        variant="danger"
-                                        icon="trash"
-                                        wire:click="confirmDelete({{ $blog->id }})"
-                                    >
+                                    <flux:menu.item variant="danger" icon="trash" wire:click="confirmDelete({{ $blog->id }})">
                                         លុប
                                     </flux:menu.item>
                                 </flux:menu>
@@ -318,7 +296,6 @@ new class extends Component {
                     </flux:table.row>
                 @endforelse
             </flux:table.rows>
-
         </flux:table>
 
         {{-- Pagination - ទំព័រទិន្នន័យ --}}
@@ -327,7 +304,6 @@ new class extends Component {
                 {{ $this->blogs->links() }}
             </div>
         @endif
-
     </flux:card>
 
     {{-- Delete Confirmation Modal --}}
@@ -337,7 +313,6 @@ new class extends Component {
                 <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
                     <flux:icon.exclamation-triangle class="size-6 text-red-600" />
                 </div>
-
                 <flux:heading size="lg" class="text-center">លុបអត្ថបទ?</flux:heading>
                 <flux:text class="text-center mt-2">
                     តើអ្នកប្រាកដថាចង់លុបអត្ថបទនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។
@@ -349,16 +324,10 @@ new class extends Component {
                     បោះបង់
                 </flux:button>
 
-                <flux:button
-                    class="flex-1"
-                    variant="danger"
-                    wire:click="delete"
-                    flux:close
-                >
+                <flux:button class="flex-1" variant="danger" wire:click="delete" flux:close>
                     លុបចោល
                 </flux:button>
             </div>
         </div>
     </flux:modal>
-
 </div>
